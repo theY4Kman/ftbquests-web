@@ -2,6 +2,7 @@
 import { createStore, applyBook, applyProgress, subscribe, findQuest, findChapter, cssColor } from './state.js';
 import { parseHash, formatHash } from './hash.js';
 import { createChapterList } from './chapters.js';
+import { renderMap } from './mapview.js';
 
 const store = createStore();
 
@@ -43,6 +44,21 @@ function renderPanels() {
   const ctx = context();
   for (const panel of Object.values(panels)) panel?.render?.(ctx, panel.container);
 }
+
+// Chapter map (center column). Clicking a quest is a user action, so it may change the selection.
+let mapHandle = null;
+registerPanel('map', {
+  render(ctx, container) {
+    mapHandle = renderMap(container, ctx.store, {
+      selectedChapter: ctx.selection.chapter,
+      selectedQuest: ctx.selection.quest,
+      onSelect: (quest) => ctx.select({ quest }),
+    });
+  },
+  onProgress(ctx, changed) {
+    mapHandle?.onProgress(changed);
+  },
+});
 
 function validateSelection(book) {
   if (selection.quest) {

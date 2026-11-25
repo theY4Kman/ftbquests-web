@@ -99,3 +99,40 @@ img, canvas { image-rendering: pixelated; }
 /* Panels filled in by later tasks */
 .map-panel { position: relative; }
 .details-panel { padding: 8px; }
+
+/* Chapter map */
+.map-panel { overflow: hidden; padding: 0; }
+.map-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.map-viewport.dragging { cursor: grabbing; }
+.map-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.map-lines { position: absolute; left: 0; top: 0; pointer-events: none; }
+.map-lines line { stroke-width: 3; stroke-linecap: round; }
+.map-items { position: absolute; inset: 0; }
+.map-items .node, .map-items .chapter-image, .map-items .node > * { position: absolute; }
+.map-items .node { cursor: pointer; }
+.map-items .layer {
+  inset: 0;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+.node .selection { inset: 0; display: none; }
+.node.selected .selection { display: block; animation: node-pulse 2.1s ease-in-out infinite; }
+.node.selected { z-index: 1; }
+.node .selection .layer { position: absolute; }
+@keyframes node-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.9; } }
+.node.flash { animation: node-flash 1.5s ease-out; }
+@keyframes node-flash {
+  0% { filter: brightness(2.2) drop-shadow(0 0 6px var(--accent)); }
+  100% { filter: none; }
+}
+.node img, .chapter-image { pointer-events: none; }
