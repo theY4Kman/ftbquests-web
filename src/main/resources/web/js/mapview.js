@@ -1,7 +1,7 @@
 // Chapter map rendering (DOM): pan/zoom viewport, quest nodes, dependency lines.
-import { layout, dependencyLines, lineColors } from './map.js';
+import { layout, dependencyLines, lineColors, fitView } from './map.js';
 import { frameAt } from './icons.js';
-import { findQuest, findChapter, cssColor } from './state.js';
+import { findQuest, findChapter, cssColor, questMarkers } from './state.js';
 import { plainText } from './chapters.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -10,6 +10,7 @@ const MAX_ZOOM = 4;
 const DRAG_THRESHOLD = 4;
 const FLASH_MS = 1500;
 const MAX_ICON_RETRIES = 30;
+const FIT_MARGIN = 24;
 
 const maps = new WeakMap(); // container -> map state (survives re-renders, keeps pan/zoom)
 
@@ -83,7 +84,8 @@ function buildNode(book, chapter, item) {
   const node = document.createElement('div');
   node.className = `node ${item.kind}`;
   node.dataset.quest = quest.id;
-  node.title = plainText(quest.title);
+  const markers = questMarkers(book, quest);
+  node.title = [plainText(quest.title), ...markers.map((m) => m.text)].join('\n');
   box(node, item.x, item.y, item.w, item.h);
 
   node.append(
@@ -111,6 +113,17 @@ function buildNode(book, chapter, item) {
     const badge = iconImg(state.badge, 'badge');
     box(badge, item.w - s, 0, s, s);
     node.append(badge);
+  }
+  if (markers.length) {
+    const tag = document.createElement('div');
+    tag.className = 'markers';
+    for (const m of markers) {
+      const span = document.createElement('span');
+      span.className = `marker ${m.kind}`;
+      span.textContent = m.kind === 'optional' ? '?' : '↻';
+      tag.append(span);
+    }
+    node.append(tag);
   }
   const lock = book.theme?.icons?.lock;
   if (state?.lockIcon && lock?.length) {
@@ -148,7 +161,9 @@ function drawLines(m, chapter, book, selectedQuest) {
     m.svg.append(el);
   };
   // Pass 1: ordinary lines; those touching the selected quest are drawn highlighted in pass 2.
-  for (const l of all) if (l.from !== selectedQuest && l.to !== selectedQuest) add(l, l.color, l.dimmed);
+  for (const l of all) {
+    if (l.from !== selectedQuest && l.to !== selectedQuest && !l.onlyWhenSelected) add(l, l.color, l.dimmed);
+  }
   if (selectedQuest) {
     for (const l of all) {
       if (l.from === selectedQuest) add(l, colors.requiredFor, false);
@@ -164,9 +179,10 @@ function applyView(m) {
   m.world.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
 }
 
-function centerView(m, layoutSize) {
+// Fit the whole chapter in view (only on first show / chapter switch; re-renders keep pan and zoom).
+function fitChapter(m, layoutSize) {
   const rect = m.viewport.getBoundingClientRect();
-  m.view = { zoom: 1, x: (rect.width - layoutSize.width) / 2, y: (rect.height - layoutSize.height) / 2 };
+  m.view = fitView(rect.width, rect.height, layoutSize.width, layoutSize.height, FIT_MARGIN, MIN_ZOOM, MAX_ZOOM);
   applyView(m);
 }
 
@@ -242,7 +258,7 @@ function markSelected(m, selectedQuest) {
 }
 
 // Draws (or redraws) the map for the selected chapter. A redraw of the same chapter keeps the pan/zoom;
-// switching chapter re-centers. Returns { onProgress(changed) } for incremental updates.
+// switching chapter fits the chapter to the view. Returns { onProgress(changed) } for incremental updates.
 export function renderMap(container, store, { selectedChapter, selectedQuest, onSelect }) {
   let m = maps.get(container);
   if (!m || !container.contains(m.viewport)) {
@@ -280,7 +296,7 @@ export function renderMap(container, store, { selectedChapter, selectedQuest, on
   drawLines(m, chapter, book, selectedQuest);
   if (m.chapterId !== chapter.id) {
     m.chapterId = chapter.id;
-    centerView(m, lay);
+    fitChapter(m, lay);
   }
   m.selectedQuest = selectedQuest;
   return { onProgress: (changed) => onProgress(m, store, changed) };

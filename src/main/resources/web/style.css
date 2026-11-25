@@ -38,6 +38,21 @@ img, canvas { image-rendering: pixelated; }
 }
 .waiting[hidden], .app[hidden] { display: none; }
 
+.disconnected {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 4px 12px;
+  border: 1px solid #ff555599;
+  background: #3a0d0de6;
+  color: #ffb4b4;
+  font-size: 14px;
+  pointer-events: none;
+}
+.disconnected[hidden] { display: none; }
+
 .app {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr) 340px;
@@ -136,6 +151,15 @@ img, canvas { image-rendering: pixelated; }
   100% { filter: none; }
 }
 .node img, .chapter-image { pointer-events: none; }
+.node .markers { left: 0; bottom: 0; display: flex; gap: 1px; pointer-events: none; }
+.node .markers .marker {
+  position: static;
+  font-size: 8px;
+  line-height: 9px;
+  padding: 0 2px;
+  color: #d0d0d0;
+  background: #000000a6;
+}
 
 /* Quest details */
 .details-panel .empty, .details-panel .locked { color: var(--muted); }
@@ -143,6 +167,8 @@ img, canvas { image-rendering: pixelated; }
 .details-head .icon { width: 32px; height: 32px; flex: none; }
 .details-head h2 { margin: 0; font-size: 20px; font-weight: normal; }
 .details .subtitle { margin: 4px 0 8px; color: var(--muted); }
+.quest-markers { margin: 4px 0; display: flex; gap: 8px; color: #aaaaaa; font-size: 13px; }
+.details .row.hidden-deps { color: var(--muted); }
 .page-tabs { display: flex; gap: 4px; margin: 8px 0; }
 .page-tab { border: 1px solid var(--panel-border); background: transparent; color: inherit; font: inherit; padding: 2px 8px; cursor: pointer; }
 .page-tab.selected { background: #ffffff26; border-color: var(--accent); }

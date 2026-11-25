@@ -1,6 +1,6 @@
 // Quest details panel (right column).
-import { findQuest } from './state.js';
-import { renderRuns } from './text.js';
+import { findQuest, requiresLabel, questMarkers } from './state.js';
+import { renderRuns, stripLinks } from './text.js';
 import { iconImg } from './mapview.js';
 
 const panels = new WeakMap(); // container -> { questId, page }
@@ -73,7 +73,8 @@ function flash(row) {
   setTimeout(() => row.classList.remove('flash'), FLASH_MS);
 }
 
-export function renderDetails(container, store, questId, { onQuestLink } = {}) {
+// onLink({ quest } | { chapter }) is called for user clicks on quest links and dependencies.
+export function renderDetails(container, store, questId, { onLink } = {}) {
   const book = store.book;
   const found = findQuest(book, questId);
   let st = panels.get(container);
@@ -88,13 +89,19 @@ export function renderDetails(container, store, questId, { onQuestLink } = {}) {
     st.page = 0;
   }
   const { quest } = found;
-  const opts = { onQuestLink };
+  const opts = { onQuestLink: (q) => onLink?.({ quest: q }), onChapterLink: (c) => onLink?.({ chapter: c }) };
   const root = el('div', 'details');
 
   const head = el('div', 'details-head');
   head.append(iconImg(quest.icon, 'icon'), runsEl('h2', 'title', quest.title, opts));
   root.append(head);
   if (quest.subtitle?.length) root.append(runsEl('p', 'subtitle', quest.subtitle, opts));
+  const markers = questMarkers(book, quest);
+  if (markers.length) {
+    const p = el('p', 'quest-markers');
+    for (const m of markers) p.append(el('span', `quest-marker ${m.kind}`, m.text));
+    root.append(p);
+  }
 
   const d = quest.details;
   if (!d) {
@@ -109,7 +116,7 @@ export function renderDetails(container, store, questId, { onQuestLink } = {}) {
         b.type = 'button';
         b.addEventListener('click', () => {
           st.page = i;
-          renderDetails(container, store, questId, opts);
+          renderDetails(container, store, questId, { onLink });
         });
         tabs.append(b);
       });
@@ -122,21 +129,25 @@ export function renderDetails(container, store, questId, { onQuestLink } = {}) {
     if (d.rewards?.length) root.append(section('Rewards', d.rewards.map((r) => rewardRow(book, r))));
   }
 
-  const deps = (quest.dependencies || []).map((id) => findQuest(book, id)?.quest).filter(Boolean);
-  if (deps.length) {
+  // Every dependency the player can see (any chapter); hidden ones are only counted, like in game.
+  const deps = quest.requires || [];
+  if (deps.length || quest.hiddenRequires > 0) {
     const s = el('section', 'section requires');
-    s.append(el('h3', null, quest.minRequiredDependencies > 0 ? `Requires ${quest.minRequiredDependencies} of:` : 'Requires all of:'));
+    s.append(el('h3', null, requiresLabel(quest)));
     const ul = el('ul', 'rows');
     for (const dep of deps) {
       const li = el('li', 'row');
-      const a = runsEl('a', 'dep-link', dep.title);
+      const a = runsEl('a', 'dep-link', stripLinks(dep.title)); // no <a> inside this <a>
       a.href = '#';
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        onQuestLink?.(dep.id);
+        onLink?.(dep.quest ? { quest: dep.quest } : { chapter: dep.chapter });
       });
       li.append(a);
       ul.append(li);
+    }
+    if (quest.hiddenRequires > 0) {
+      ul.append(el('li', 'row hidden-deps', `${deps.length ? '+ ' : ''}${quest.hiddenRequires} hidden`));
     }
     s.append(ul);
     root.append(s);

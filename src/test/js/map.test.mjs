@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layout, dependencyLines, BUTTON_SIZE, BUTTON_SPACING } from '../../main/resources/web/js/map.js';
+import { layout, dependencyLines, fitView, BUTTON_SIZE, BUTTON_SPACING } from '../../main/resources/web/js/map.js';
 
 const q = (id, x, y, extra = {}) => ({ id, x, y, width: 1, height: 1, dependencies: [], hideDependencyLines: false, ...extra });
 const colors = { completed: '#FF00FF00', uncompleted: '#FF808080', requires: '#FFFF0000', requiredFor: '#FF0000FF' };
@@ -58,4 +58,28 @@ test('dependencyLines colors, skips foreign and hidden', () => {
   assert.deepEqual([ba.x1, ba.y1, ba.x2, ba.y2], [14, 14, 70, 14]);
   const db = lines.find((l) => l.to === 'D');
   assert.equal(db.color, colors.uncompleted);
+});
+
+test('lines from a dependency with hideDependentLines are only drawn when selected', () => {
+  const chapter = {
+    quests: [q('A', 0, 0, { hideDependentLines: true }), q('B', 2, 0, { dependencies: ['A'] }), q('C', 4, 0, { dependencies: ['B'] })],
+    links: [], images: [],
+  };
+  const lines = dependencyLines(chapter, {});
+  assert.equal(lines.find((l) => l.from === 'A').onlyWhenSelected, true);
+  assert.equal(lines.find((l) => l.from === 'B').onlyWhenSelected, false);
+});
+
+test('fitView fills the viewport with a margin, centered, zoom clamped', () => {
+  const v = fitView(1000, 600, 200, 100, 20);
+  assert.equal(v.zoom, 4); // clamped: (1000-40)/200 = 4.8, (600-40)/100 = 5.6
+  assert.equal(v.x, (1000 - 200 * 4) / 2);
+  assert.equal(v.y, (600 - 100 * 4) / 2);
+  const w = fitView(1000, 600, 960, 100, 20);
+  assert.equal(w.zoom, 1);
+  assert.equal(w.x, 20);
+  assert.equal(fitView(100, 100, 10000, 10000, 20).zoom, 0.25);
+  const e = fitView(1000, 600, 0, 0, 20);
+  assert.deepEqual(e, { zoom: 1, x: 500, y: 300 });
+  assert.equal(fitView(0, 0, 100, 100, 20).zoom, 1, 'unlaid-out viewport keeps zoom 1');
 });

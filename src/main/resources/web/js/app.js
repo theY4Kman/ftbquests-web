@@ -1,5 +1,5 @@
 // Page bootstrap: SSE -> store -> panels. Selection lives in the URL hash.
-import { createStore, applyBook, applyProgress, subscribe, findQuest, findChapter, cssColor } from './state.js';
+import { createStore, applyBook, applyProgress, subscribe, findQuest, findChapter, cssColor, resolveLink } from './state.js';
 import { parseHash, formatHash } from './hash.js';
 import { createChapterList } from './chapters.js';
 import { renderMap } from './mapview.js';
@@ -36,6 +36,13 @@ function select({ chapter, quest }) {
   renderPanels();
 }
 
+// A user clicked a link to { quest } or { chapter }: follow it only if the target is in the book, so a
+// dead link never clears the current selection.
+function followLink(target) {
+  const next = resolveLink(store.book, target);
+  if (next) select(next);
+}
+
 function writeHash() {
   const next = formatHash(selection);
   if (next !== location.hash && (next || location.hash)) history.replaceState(null, '', next || location.pathname);
@@ -64,10 +71,10 @@ registerPanel('map', {
 // Quest details (right column). Quest links are user clicks, so they may change selection.
 registerPanel('details', {
   render(ctx, container) {
-    renderDetails(container, ctx.store, ctx.selection.quest, { onQuestLink: (quest) => ctx.select({ quest }) });
+    renderDetails(container, ctx.store, ctx.selection.quest, { onLink: followLink });
   },
   onProgress(ctx, changed, container) {
-    updateDetailsProgress(container, ctx.store, changed, { onQuestLink: (quest) => ctx.select({ quest }) });
+    updateDetailsProgress(container, ctx.store, changed, { onLink: followLink });
   },
 });
 
@@ -122,7 +129,28 @@ window.addEventListener('hashchange', () => {
   }
 });
 
+// Live connection. EventSource retries by itself; if it gives up (CLOSED) we reconnect ourselves. The
+// first frame after (re)connecting is always a full book.
+const RECONNECT_MS = 3000;
+function setConnected(connected) {
+  document.getElementById('disconnected').hidden = connected;
+}
+function connect() {
+  const events = new EventSource('/api/events');
+  events.addEventListener('open', () => setConnected(true));
+  events.addEventListener('error', () => {
+    setConnected(false);
+    if (events.readyState === EventSource.CLOSED) {
+      events.close();
+      setTimeout(connect, RECONNECT_MS);
+    }
+  });
+  events.addEventListener('book', (e) => {
+    setConnected(true);
+    applyBook(store, JSON.parse(e.data));
+  });
+  events.addEventListener('progress', (e) => applyProgress(store, JSON.parse(e.data)));
+}
+
 document.getElementById('waiting').hidden = false;
-const events = new EventSource('/api/events');
-events.addEventListener('book', (e) => applyBook(store, JSON.parse(e.data)));
-events.addEventListener('progress', (e) => applyProgress(store, JSON.parse(e.data)));
+connect();

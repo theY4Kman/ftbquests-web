@@ -1,16 +1,16 @@
 {
   "inWorld": true,
-  "theme": {"colors": {"text": "#FFFFFF", "background": "#99000000"}, "icons": {"lock": ["00000000000000a1"]}},
+  "theme": {"colors": {"text": "#FFFFFF", "background": "#99000000"}, "icons": {"lock": ["00000000000000a1"]}, "labels": {"optional": "[Optional Quest]", "repeatable": "Repeatable Quest"}},
   "groups": [
     {"id": "00000000000000g1", "title": [{"text": "Overworld", "bold": false}], "icon": ["00000000000000a2"], "chapters": [
       {"id": "00000000000000c1", "title": [{"text": "Getting Started"}], "icon": ["00000000000000a3"], "defaultShape": "circle", "links": [], "images": [], "lineColors": {},
        "quests": [
-         {"id": "00000000000000q1", "x": 0, "y": 0, "width": 1, "height": 1, "shape": "circle", "icon": ["00000000000000a4"], "iconScale": 1, "title": [{"text": "First Steps"}], "subtitle": [], "dependencies": [], "hideDependencyLines": false, "optional": false, "repeatable": false, "minRequiredDependencies": 0},
-         {"id": "00000000000000q2", "x": 2, "y": 0, "width": 1, "height": 1, "shape": "circle", "icon": [], "iconScale": 1, "title": [{"text": "Second"}], "subtitle": [], "dependencies": ["00000000000000q1"], "hideDependencyLines": false, "optional": false, "repeatable": false, "minRequiredDependencies": 0}
+         {"id": "00000000000000q1", "x": 0, "y": 0, "width": 1, "height": 1, "shape": "circle", "icon": ["00000000000000a4"], "iconScale": 1, "title": [{"text": "First Steps"}], "subtitle": [], "dependencies": [], "hideDependencyLines": false, "optional": false, "repeatable": false, "minRequiredDependencies": 0, "dependencyRequirement": "all_completed", "hideDependentLines": false, "requires": [], "hiddenRequires": 0},
+         {"id": "00000000000000q2", "x": 2, "y": 0, "width": 1, "height": 1, "shape": "circle", "icon": [], "iconScale": 1, "title": [{"text": "Second"}], "subtitle": [], "dependencies": ["00000000000000q1"], "hideDependencyLines": false, "optional": false, "repeatable": false, "minRequiredDependencies": 0, "dependencyRequirement": "one_completed", "hideDependentLines": false, "requires": [{"quest": "00000000000000q1", "chapter": "00000000000000c1", "title": [{"text": "First Steps"}]}, {"quest": "00000000000000q3", "chapter": "00000000000000c2", "title": [{"text": "Dig"}, {"text": " [Mining]", "color": "#aaaaaa"}]}], "hiddenRequires": 1}
        ]},
       {"id": "00000000000000c2", "title": [{"text": "Mining"}], "icon": [], "defaultShape": "square", "links": [], "images": [], "lineColors": {},
        "quests": [
-         {"id": "00000000000000q3", "x": 1, "y": 1, "width": 1, "height": 1, "shape": "square", "icon": ["00000000000000a5", "00000000000000a6"], "iconScale": 1, "title": [{"text": "Dig"}], "subtitle": [], "dependencies": [], "hideDependencyLines": false, "optional": true, "repeatable": false, "minRequiredDependencies": 0}
+         {"id": "00000000000000q3", "x": 1, "y": 1, "width": 1, "height": 1, "shape": "square", "icon": ["00000000000000a5", "00000000000000a6"], "iconScale": 1, "title": [{"text": "Dig"}], "subtitle": [], "dependencies": [], "hideDependencyLines": false, "optional": true, "repeatable": false, "minRequiredDependencies": 0, "dependencyRequirement": "all_completed", "hideDependentLines": false, "requires": [], "hiddenRequires": 0}
        ]}
     ]},
     {"id": "00000000000000g2", "title": [{"text": "Nether"}], "icon": [], "chapters": [

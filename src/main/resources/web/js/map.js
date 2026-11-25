@@ -40,11 +40,24 @@ export function layout(chapter) {
   return { items, width: (maxX - minX) * (bs + bp), height: (maxY - minY) * (bs + bp) };
 }
 
+// Pan/zoom that fits a laid-out chapter into the viewport with `margin` px around it, centered.
+// Zoom is clamped to [minZoom, maxZoom]; an empty layout or unmeasured viewport keeps zoom 1.
+export function fitView(viewW, viewH, layoutW, layoutH, margin, minZoom = 0.25, maxZoom = 4) {
+  let zoom = 1;
+  if (layoutW > 0 && layoutH > 0 && viewW > 0 && viewH > 0) {
+    const fit = Math.min((viewW - 2 * margin) / layoutW, (viewH - 2 * margin) / layoutH);
+    zoom = Math.min(maxZoom, Math.max(minZoom, fit));
+  }
+  return { zoom, x: (viewW - layoutW * zoom) / 2, y: (viewH - layoutH * zoom) / 2 };
+}
+
 // One line per (shown quest, dependency on this chapter). `from` is the dependency, `to` the dependent.
-// `dimmed` marks lines of unavailable quests (FTB halves their alpha).
+// `dimmed` marks lines of unavailable quests (FTB halves their alpha). `onlyWhenSelected` marks lines
+// whose dependency has hideDependentLines: FTB QuestPanel draws them only as selection highlights.
 export function dependencyLines(chapter, progress) {
   const colors = lineColors(chapter);
   const rects = new Map(layout(chapter).items.filter((i) => i.kind === 'quest').map((i) => [i.id, i]));
+  const hidesDependents = new Set((chapter.quests || []).filter((q) => q.hideDependentLines).map((q) => q.id));
   const lines = [];
   for (const quest of chapter.quests || []) {
     if (quest.hideDependencyLines) continue;
@@ -64,6 +77,7 @@ export function dependencyLines(chapter, progress) {
         y2: to.y + to.h / 2,
         color: complete ? colors.completed : colors.uncompleted,
         dimmed,
+        onlyWhenSelected: hidesDependents.has(depId),
       });
     }
   }

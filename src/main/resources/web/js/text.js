@@ -15,6 +15,7 @@ export function runStyle(run) {
     className: run.obfuscated ? 'obf' : '',
     href: run.url && SAFE_URL.test(run.url) ? run.url : null,
     questLink: run.questLink || null,
+    chapterLink: run.chapterLink || null,
     title: run.hover?.length ? run.hover.map((h) => h.text).join('') : null,
   };
 }
@@ -31,7 +32,12 @@ function startObfTicker(doc) {
   }, 100);
 }
 
-export function renderRuns(doc, runs, { onQuestLink } = {}) {
+// Same runs without any links (for text placed inside another link).
+export function stripLinks(runs) {
+  return (runs || []).map(({ questLink, chapterLink, url, ...rest }) => rest);
+}
+
+export function renderRuns(doc, runs, { onQuestLink, onChapterLink } = {}) {
   const frag = doc.createDocumentFragment();
   for (const run of runs || []) {
     const style = runStyle(run);
@@ -41,12 +47,13 @@ export function renderRuns(doc, runs, { onQuestLink } = {}) {
       el.href = style.href;
       el.target = '_blank';
       el.rel = 'noopener';
-    } else if (style.questLink) {
+    } else if (style.questLink || style.chapterLink) {
       el = doc.createElement('a');
       el.href = '#';
       el.addEventListener('click', (e) => {
         e.preventDefault();
-        onQuestLink?.(style.questLink);
+        if (style.questLink) onQuestLink?.(style.questLink);
+        else onChapterLink?.(style.chapterLink);
       });
     } else {
       el = doc.createElement('span');

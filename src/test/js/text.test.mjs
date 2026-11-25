@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runStyle } from '../../main/resources/web/js/text.js';
+import { runStyle, stripLinks } from '../../main/resources/web/js/text.js';
 
 test('bold italic underline strikethrough combine', () => {
   const s = runStyle({ text: 'x', bold: true, italic: true, underlined: true, strikethrough: true });
@@ -34,4 +34,19 @@ test('hover concatenates run text', () => {
 test('obfuscated class', () => {
   assert.equal(runStyle({ text: 'x', obfuscated: true }).className, 'obf');
   assert.equal(runStyle({ text: 'x' }).className, '');
+});
+
+test('chapter link', () => {
+  const c = runStyle({ text: 'x', chapterLink: 'CH' });
+  assert.equal(c.chapterLink, 'CH');
+  assert.equal(c.questLink, null);
+  assert.equal(runStyle({ text: 'x' }).chapterLink, null);
+});
+
+test('stripLinks drops quest, chapter and url links but keeps text and style', () => {
+  const runs = [{ text: 'a', bold: true, questLink: 'Q' }, { text: 'b', url: 'https://x.y', chapterLink: 'C' }];
+  const out = stripLinks(runs);
+  assert.deepEqual(out, [{ text: 'a', bold: true }, { text: 'b' }]);
+  assert.equal(runs[0].questLink, 'Q', 'input untouched');
+  assert.deepEqual(stripLinks(undefined), []);
 });

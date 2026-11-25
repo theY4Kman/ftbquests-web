@@ -63,6 +63,33 @@ export function findChapter(book, id) {
   return null;
 }
 
+// Where a user's link click leads: { chapter, quest } if the target is in the book, else null (ignore it).
+export function resolveLink(book, { quest, chapter } = {}) {
+  if (quest) {
+    const found = findQuest(book, quest);
+    return found ? { chapter: found.chapter.id, quest: found.quest.id } : null;
+  }
+  if (chapter) return findChapter(book, chapter) ? { chapter, quest: null } : null;
+  return null;
+}
+
+// Heading of the details panel's dependency list. Same precedence as FTB Quest.checkDependencies:
+// min required dependencies, then DependencyRequirement (one/all, completed/started).
+export function requiresLabel({ minRequiredDependencies = 0, dependencyRequirement = 'all_completed' } = {}) {
+  const suffix = dependencyRequirement.endsWith('_started') ? ' (started)' : '';
+  if (minRequiredDependencies > 0) return `Requires ${minRequiredDependencies} of${suffix}:`;
+  return `Requires ${dependencyRequirement.startsWith('one_') ? 'any' : 'all'} of${suffix}:`;
+}
+
+// Optional / repeatable markers: FTB's own tooltip lines, sent translated in theme.labels.
+export function questMarkers(book, quest) {
+  const labels = book?.theme?.labels || {};
+  const out = [];
+  if (quest.optional) out.push({ kind: 'optional', text: labels.optional || '[Optional Quest]' });
+  if (quest.repeatable) out.push({ kind: 'repeatable', text: labels.repeatable || 'Repeatable Quest' });
+  return out;
+}
+
 // Theme colors arrive as Color4I strings: "#RRGGBB" or "#AARRGGBB". CSS wants "#RRGGBBAA".
 export function cssColor(value, fallback) {
   if (typeof value !== 'string') return fallback;
