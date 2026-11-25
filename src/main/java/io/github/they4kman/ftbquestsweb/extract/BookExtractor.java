@@ -14,6 +14,7 @@ import dev.ftb.mods.ftbquests.quest.QuestLink;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
 import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.reward.Reward;
+import dev.ftb.mods.ftbquests.quest.reward.RewardAutoClaim;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import dev.ftb.mods.ftbquests.quest.theme.property.ThemeProperties;
 import io.github.they4kman.ftbquestsweb.icon.IconRegistry;
@@ -164,7 +165,7 @@ public final class BookExtractor {
 
     QuestDetails details = null;
     if (canEdit || !quest.hideDetailsUntilStartable() || team.canStartTasks(quest)) {
-      details = details(team, playerId, quest, id, revealKey, taskStates, rewardClaims);
+      details = details(team, playerId, canEdit, quest, revealKey, taskStates, rewardClaims);
     }
     if (details != null) {
       revealKey.add("d:" + id);
@@ -188,7 +189,7 @@ public final class BookExtractor {
         quest.canBeRepeated(), quest.getMinRequiredDependencies(), details);
   }
 
-  private QuestDetails details(TeamData team, UUID playerId, Quest quest, String questId, Set<String> revealKey,
+  private QuestDetails details(TeamData team, UUID playerId, boolean canEdit, Quest quest, Set<String> revealKey,
       Map<String, TaskState> taskStates, Map<String, Boolean> rewardClaims) {
     List<List<DescLine>> pages;
     if (quest.getHideTextUntilComplete().get(false) && !team.isCompleted(quest)) {
@@ -198,18 +199,28 @@ public final class BookExtractor {
     }
 
     List<TaskView> tasks = new ArrayList<>();
-    for (Task task : quest.getTasksAsList()) {
+    boolean sequential = quest.getRequireSequentialTasks();
+    for (Task task : quest.getTasks()) {
       String taskId = QuestObjectBase.getCodeString(task);
+      revealKey.add("k:" + taskId);
       tasks.add(new TaskView(taskId, TextRuns.of(task.getTitle()), icons.ref(task.getIcon()),
           task.hideProgressNumbers()));
       long progress = team.getProgress(task);
       taskStates.put(taskId, new TaskState(progress,
           task.formatProgress(team, progress) + "/" + task.formatMaxProgress(), team.isCompleted(task)));
+      if (DetailVisibility.stopsAfterTask(canEdit, sequential, team.isCompleted(task))) {
+        break;
+      }
     }
 
     List<RewardView> rewards = new ArrayList<>();
     for (Reward reward : quest.getRewards()) {
+      if (!DetailVisibility.rewardVisible(canEdit, team.isRewardBlocked(reward),
+          reward.getAutoClaimType() == RewardAutoClaim.INVISIBLE)) {
+        continue;
+      }
       String rewardId = QuestObjectBase.getCodeString(reward);
+      revealKey.add("r:" + rewardId);
       rewards.add(new RewardView(rewardId, TextRuns.of(reward.getTitle()), icons.ref(reward.getIcon())));
       rewardClaims.put(rewardId, team.isRewardClaimed(playerId, reward));
     }
