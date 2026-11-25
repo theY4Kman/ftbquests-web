@@ -1,0 +1,10 @@
+.superpowers/
+build/
+.gradle/
+run/
+.idea/
+*.iml
+out/
+*.ipr
+*.iws
+.vscode/

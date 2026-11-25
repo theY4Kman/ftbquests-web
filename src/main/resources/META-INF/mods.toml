@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="ftbquestsweb"
+version="${version}"
+displayName="FTB Quests Web"
+description='''
+Client-only companion for FTB Quests that serves a live quest book web page.
+'''
+
+[[dependencies.ftbquestsweb]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.ftbquestsweb]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.ftbquestsweb]]
+modId="ftbquests"
+mandatory=true
+versionRange="[2001.4,)"
+ordering="AFTER"
+side="CLIENT"

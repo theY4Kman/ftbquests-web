@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'dev.architectury.loom' version '1.7-SNAPSHOT'
+}
+
+group = 'io.github.they4kman'
+version = '0.1.0'
+base.archivesName = 'ftbquestsweb'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+loom {
+    silentMojangMappingsLicense()
+    forge {
+        mixinConfig 'ftbquestsweb.mixins.json'
+    }
+}
+
+repositories {
+    maven { url 'https://maven.ftb.dev/releases' }
+    maven { url 'https://maven.architectury.dev/' }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.20.1'
+    mappings loom.officialMojangMappings()
+    forge 'net.minecraftforge:forge:1.20.1-47.4.10'
+
+    modImplementation 'dev.architectury:architectury-forge:9.2.14'
+    modImplementation('dev.ftb.mods:ftb-library-forge:2001.2.9') { transitive false }
+    modImplementation('dev.ftb.mods:ftb-teams-forge:2001.3.1') { transitive false }
+    modImplementation('dev.ftb.mods:ftb-quests-forge:2001.4.13') { transitive false }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.register('jsTest', Exec) {
+    commandLine 'node', '--test', 'src/test/js/**/*.test.mjs'
+}
+
+check.dependsOn jsTest
