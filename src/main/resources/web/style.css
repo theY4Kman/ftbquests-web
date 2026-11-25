@@ -1,0 +1,101 @@
+@font-face {
+  font-family: "Minecraft";
+  src: url("/fonts/Minecraft.otf") format("opentype");
+  font-display: swap;
+}
+
+:root {
+  --text: #ffffff;
+  --background: #00000099;
+  --page-bg: #101014;
+  --panel-border: #ffffff40;
+  --muted: #a0a0a8;
+  --accent: #ffd24a;
+  --done: #5fd35f;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: "Minecraft", monospace;
+  font-size: 16px;
+}
+
+img, canvas { image-rendering: pixelated; }
+
+.waiting {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--muted);
+}
+.waiting[hidden], .app[hidden] { display: none; }
+
+.app {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 340px;
+  height: 100vh;
+  gap: 6px;
+  padding: 6px;
+}
+
+.panel {
+  background: var(--background);
+  border: 1px solid var(--panel-border);
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Chapter list */
+.chapter-list { padding: 4px 0; }
+
+.group-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 8px 4px;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: 13px;
+}
+.group-heading:first-child { margin-top: 4px; }
+
+.chapter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chapter-row:hover { background: #ffffff1a; }
+.chapter-row.selected { background: #ffffff26; border-left-color: var(--accent); }
+.chapter-row .icon, .group-heading .icon { width: 24px; height: 24px; flex: none; }
+.chapter-row .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chapter-row .percent { color: var(--muted); font-size: 13px; }
+.chapter-row .marker { width: 1em; text-align: center; }
+.chapter-row.completed .percent, .chapter-row.completed .marker { color: var(--done); }
+.chapter-row .unclaimed { color: var(--accent); }
+
+.chapter-row.flash { animation: row-flash 0.9s ease-out; }
+@keyframes row-flash {
+  from { background: #ffd24a80; }
+  to { background: transparent; }
+}
+
+/* Panels filled in by later tasks */
+.map-panel { position: relative; }
+.details-panel { padding: 8px; }

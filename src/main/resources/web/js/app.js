@@ -1,0 +1,101 @@
+// Page bootstrap: SSE -> store -> panels. Selection lives in the URL hash.
+import { createStore, applyBook, applyProgress, subscribe, findQuest, findChapter, cssColor } from './state.js';
+import { parseHash, formatHash } from './hash.js';
+import { createChapterList } from './chapters.js';
+
+const store = createStore();
+
+// Current selection; only ever changed by user action (or clearing when it disappears).
+const selection = { ...parseHash(location.hash) };
+let defaulted = false;
+
+// Panel render hooks. Tasks 10 and 11 call registerPanel('map' | 'details', {...}).
+//   render(ctx)           - on every book change or selection change
+//   onProgress(ctx, changed) - on progress deltas (optional)
+// ctx = { store, book, selection, select }
+const panels = { map: null, details: null };
+export function registerPanel(name, hooks) {
+  panels[name] = { container: document.getElementById(name === 'map' ? 'map-panel' : 'details-panel'), ...hooks };
+  if (store.book?.inWorld) panels[name].render?.(context(), panels[name].container);
+}
+
+function context() {
+  return { store, book: store.book, selection: { ...selection }, select };
+}
+
+const chapterList = createChapterList(document.getElementById('chapter-list'), (id) => select({ chapter: id, quest: null }));
+
+function select({ chapter, quest }) {
+  if (quest && !chapter) chapter = findQuest(store.book, quest)?.chapter.id ?? null;
+  selection.chapter = chapter ?? null;
+  selection.quest = quest ?? null;
+  writeHash();
+  chapterList.setSelected(selection.chapter);
+  renderPanels();
+}
+
+function writeHash() {
+  const next = formatHash(selection);
+  if (next !== location.hash && (next || location.hash)) history.replaceState(null, '', next || location.pathname);
+}
+
+function renderPanels() {
+  const ctx = context();
+  for (const panel of Object.values(panels)) panel?.render?.(ctx, panel.container);
+}
+
+function validateSelection(book) {
+  if (selection.quest) {
+    const found = findQuest(book, selection.quest);
+    if (!found || (selection.chapter && found.chapter.id !== selection.chapter)) selection.quest = null;
+    else selection.chapter = found.chapter.id;
+  }
+  if (selection.chapter && !findChapter(book, selection.chapter)) {
+    selection.chapter = null;
+    selection.quest = null;
+  }
+  // First-chapter default applies once, when nothing was selected at load.
+  if (!defaulted && book.inWorld) {
+    defaulted = true;
+    if (!selection.chapter) selection.chapter = book.groups?.find((g) => g.chapters?.length)?.chapters[0].id ?? null;
+  }
+}
+
+function applyTheme(book) {
+  const colors = book.theme?.colors ?? {};
+  const root = document.documentElement.style;
+  root.setProperty('--text', cssColor(colors.text, '#ffffff'));
+  root.setProperty('--background', cssColor(colors.background, '#00000099'));
+}
+
+subscribe(store, (event) => {
+  const book = store.book;
+  if (event.type === 'book') {
+    document.getElementById('waiting').hidden = book.inWorld;
+    document.getElementById('app').hidden = !book.inWorld;
+    if (!book.inWorld) return;
+    applyTheme(book);
+    validateSelection(book);
+    writeHash();
+    chapterList.renderBook(book, selection.chapter);
+    renderPanels();
+  } else if (event.type === 'progress' && book?.inWorld) {
+    chapterList.updateProgress(book, event.changed.chapters);
+    const ctx = context();
+    for (const panel of Object.values(panels)) panel?.onProgress?.(ctx, event.changed, panel.container);
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  Object.assign(selection, parseHash(location.hash));
+  if (store.book?.inWorld) {
+    validateSelection(store.book);
+    chapterList.setSelected(selection.chapter);
+    renderPanels();
+  }
+});
+
+document.getElementById('waiting').hidden = false;
+const events = new EventSource('/api/events');
+events.addEventListener('book', (e) => applyBook(store, JSON.parse(e.data)));
+events.addEventListener('progress', (e) => applyProgress(store, JSON.parse(e.data)));
