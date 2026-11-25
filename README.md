@@ -13,7 +13,7 @@ hides from you are never sent to the page.
 
 1. Install FTB Quests (and its dependencies: FTB Library, FTB Teams, Architectury) on Forge 1.20.1.
 2. Drop the `ftbquestsweb-<version>.jar` into your instance's `mods/` folder.
-3. Start the game and join a world or server.
+3. Start the game and join a single-player world.
 4. Open <http://127.0.0.1:8765/> in a browser. Before you join a world the page shows "Waiting for a world...".
 
 The page keeps your chapter and quest selection in the URL hash, so reloading the page returns to the same view.
@@ -32,6 +32,8 @@ from another device on your network, and only do so on a network you trust.
 
 ## Notes
 
+- **Single-player only:** the mod is built and tested for single-player worlds. It is client-only and does not
+  need to be on a server, but multiplayer servers are not supported yet.
 - **Pause on lost focus:** in single-player, Minecraft pauses the game when its window loses focus, which stops
   quest progress from advancing while you look at the page on another monitor. Press `F3 + P` in game to toggle
   "pause on lost focus" (or set `pauseOnLostFocus:false` in `options.txt`).
@@ -45,11 +47,11 @@ from another device on your network, and only do so on a network you trust.
 ./gradlew build
 ```
 
-Gradle runs on JDK 21 and compiles with a Java 17 toolchain. The build runs the Java tests and the front-end tests
-(`node --test`, Node 20 or newer). The jar is written to `build/libs/`.
+Building needs JDK 17 or newer (Gradle compiles with a Java 17 toolchain). The build runs the Java tests and the
+front-end tests (`node --test`, Node 20 or newer). The jar is written to `build/libs/`.
 
 ## Credits and licenses
 
-- Mod code: MIT.
+- Mod code: MIT (see `LICENSE`).
 - Page font: [Minecraft Font](https://github.com/IdreesInc/Minecraft-Font) by Idrees Hassan, licensed under the SIL
   Open Font License 1.1 (see `src/main/resources/web/fonts/OFL.txt`).
