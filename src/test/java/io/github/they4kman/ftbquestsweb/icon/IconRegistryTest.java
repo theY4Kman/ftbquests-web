@@ -42,4 +42,25 @@ class IconRegistryTest {
         r.clear();
         assertTrue(r.get(id).isEmpty());
     }
+
+    @Test
+    void warnsOnceWhenGrowingPastLimit() {
+        IconRegistry r = new IconRegistry(3);
+        for (int i = 0; i < 3; i++) {
+            r.ref(Color4I.rgb(i + 1));
+        }
+        assertFalse(r.warnedLarge());
+        r.ref(Color4I.rgb(0x10));
+        assertTrue(r.warnedLarge());
+        r.clear();
+        assertTrue(r.warnedLarge(), "warns at most once per session");
+    }
+
+    @Test
+    void flexCheckIconKeepsItsId() {
+        // Regression: a fresh CheckIcon per flush has identity equality and minted a new id every flush.
+        IconRegistry r = new IconRegistry();
+        assertEquals(r.ref(io.github.they4kman.ftbquestsweb.extract.BookExtractor.flexCheckIcon()),
+                r.ref(io.github.they4kman.ftbquestsweb.extract.BookExtractor.flexCheckIcon()));
+    }
 }

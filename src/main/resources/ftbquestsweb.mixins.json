@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "io.github.they4kman.ftbquestsweb.mixin",
   "compatibilityLevel": "JAVA_17",
-  "client": ["ClientQuestFileMixin", "FTBQuestsNetClientMixin"],
+  "client": ["ClientQuestFileMixin", "FTBQuestsNetClientMixin", "QuestAccessor"],
   "injectors": {
     "defaultRequire": 1
   }
