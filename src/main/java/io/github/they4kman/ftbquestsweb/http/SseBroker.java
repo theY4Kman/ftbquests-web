@@ -46,7 +46,11 @@ public final class SseBroker {
 
     private void broadcast(String frame) {
         for (Consumer<String> sink : sinks) {
-            sink.accept(frame);
+            try {
+                sink.accept(frame);
+            } catch (RuntimeException e) {
+                sinks.remove(sink); // a bad sink must not abort the broadcast or reach the game tick
+            }
         }
     }
 

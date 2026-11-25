@@ -27,4 +27,21 @@ class SseBrokerTest {
         broker.publishBook("{\"b\":2}");
         assertEquals(1, frames.size());
     }
+
+    @Test
+    void throwingSinkIsRemovedAndOthersStillReceive() {
+        SseBroker broker = new SseBroker();
+        List<String> frames = new ArrayList<>();
+        int[] calls = {0};
+        broker.subscribe(f -> {
+            if (calls[0]++ > 0) {
+                throw new IllegalStateException("boom");
+            }
+        });
+        broker.subscribe(frames::add);
+        broker.publishProgress("{\"p\":1}");
+        broker.publishProgress("{\"p\":2}");
+        assertEquals(3, frames.size());
+        assertEquals(2, calls[0]);
+    }
 }
