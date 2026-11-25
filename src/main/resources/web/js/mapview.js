@@ -28,7 +28,8 @@ function startTicker() {
   }, 1000);
 }
 
-function iconImg(icon, className) {
+// Shared by the details panel. Empty icon lists get no src (so no /icon/null.png request).
+export function iconImg(icon, className) {
   const img = document.createElement('img');
   img.className = className;
   img.alt = '';
@@ -38,6 +39,7 @@ function iconImg(icon, className) {
     img.dataset.icon = ids.join(',');
     startTicker();
   }
+  if (!ids.length) return img;
   img.src = `/icon/${frameAt(ids, Date.now())}.png`;
   let retries = 0;
   img.addEventListener('error', () => {

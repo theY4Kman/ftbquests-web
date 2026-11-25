@@ -96,7 +96,7 @@ img, canvas { image-rendering: pixelated; }
   to { background: transparent; }
 }
 
-/* Panels filled in by later tasks */
+/* Panels */
 .map-panel { position: relative; }
 .details-panel { padding: 8px; }
 
@@ -136,3 +136,27 @@ img, canvas { image-rendering: pixelated; }
   100% { filter: none; }
 }
 .node img, .chapter-image { pointer-events: none; }
+
+/* Quest details */
+.details-panel .empty, .details-panel .locked { color: var(--muted); }
+.details-head { display: flex; align-items: center; gap: 8px; }
+.details-head .icon { width: 32px; height: 32px; flex: none; }
+.details-head h2 { margin: 0; font-size: 20px; font-weight: normal; }
+.details .subtitle { margin: 4px 0 8px; color: var(--muted); }
+.page-tabs { display: flex; gap: 4px; margin: 8px 0; }
+.page-tab { border: 1px solid var(--panel-border); background: transparent; color: inherit; font: inherit; padding: 2px 8px; cursor: pointer; }
+.page-tab.selected { background: #ffffff26; border-color: var(--accent); }
+.description { margin: 8px 0; }
+.desc-line { margin: 0; min-height: 1.2em; overflow-wrap: anywhere; }
+.desc-line.image img, .desc-image { display: inline-block; }
+.details a { color: #7fb4ff; }
+.details .section h3 { margin: 12px 0 4px; font-size: 14px; font-weight: normal; color: var(--muted); text-transform: uppercase; }
+.details .rows { list-style: none; margin: 0; padding: 0; }
+.details .row { display: flex; align-items: center; gap: 8px; padding: 3px 4px; }
+.details .row .icon { width: 24px; height: 24px; flex: none; }
+.details .row .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.details .row .progress { color: var(--muted); font-size: 13px; }
+.details .row .check { width: 1em; text-align: center; }
+.details .row.complete .check, .details .row .check.done { color: var(--done); }
+.details .row.flash { animation: row-flash 0.9s ease-out; }
+.obf { font-family: monospace; }

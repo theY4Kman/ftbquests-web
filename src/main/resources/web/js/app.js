@@ -3,6 +3,7 @@ import { createStore, applyBook, applyProgress, subscribe, findQuest, findChapte
 import { parseHash, formatHash } from './hash.js';
 import { createChapterList } from './chapters.js';
 import { renderMap } from './mapview.js';
+import { renderDetails, updateDetailsProgress } from './details.js';
 
 const store = createStore();
 
@@ -57,6 +58,16 @@ registerPanel('map', {
   },
   onProgress(ctx, changed) {
     mapHandle?.onProgress(changed);
+  },
+});
+
+// Quest details (right column). Quest links are user clicks, so they may change selection.
+registerPanel('details', {
+  render(ctx, container) {
+    renderDetails(container, ctx.store, ctx.selection.quest, { onQuestLink: (quest) => ctx.select({ quest }) });
+  },
+  onProgress(ctx, changed, container) {
+    updateDetailsProgress(container, ctx.store, changed, { onQuestLink: (quest) => ctx.select({ quest }) });
   },
 });
 
