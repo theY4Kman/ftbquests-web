@@ -35,10 +35,11 @@ public class FtbQuestsWeb {
     public static final String MOD_ID = "ftbquestsweb";
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private @Nullable WebServer server;
-    private @Nullable IconRenderQueue queue;
-    private @Nullable BookPublisher publisher;
-    private @Nullable String startFailure;
+    private volatile @Nullable WebServer server;
+    private volatile @Nullable IconRenderQueue queue;
+    private volatile @Nullable BookPublisher publisher;
+    private volatile @Nullable String startFailure;
+    private boolean failureReported;
 
     public FtbQuestsWeb() {
         ModLoadingContext ctx = ModLoadingContext.get();
@@ -102,7 +103,8 @@ public class FtbQuestsWeb {
     }
 
     private void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-        if (startFailure != null) {
+        if (startFailure != null && !failureReported) {
+            failureReported = true;
             event.getPlayer().sendSystemMessage(Component.literal(startFailure).withStyle(ChatFormatting.RED));
         }
     }

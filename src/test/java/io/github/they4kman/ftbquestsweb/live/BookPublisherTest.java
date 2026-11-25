@@ -112,4 +112,30 @@ class BookPublisherTest {
         publisher.apply(ChangeTracker.Flush.PROGRESS);
         assertTrue(frames.get(0).startsWith("event: book\n"));
     }
+
+    @Test
+    void throwingExtractorDoesNotEscapeAndRecovers() {
+        boolean[] fail = {true};
+        SseBroker broker = new SseBroker();
+        broker.subscribe(frames::add);
+        frames.clear();
+        BookPublisher p = new BookPublisher(() -> {
+            if (fail[0]) {
+                throw new IllegalStateException("mid-sync");
+            }
+            return current;
+        }, broker, () -> { });
+        p.apply(ChangeTracker.Flush.STRUCTURE); // must not throw
+        assertTrue(frames.isEmpty());
+        fail[0] = false;
+        for (int i = 0; i < BookPublisher.RETRY_TICKS - 2; i++) {
+            p.apply(ChangeTracker.Flush.NONE);
+        }
+        assertTrue(frames.isEmpty(), "retry is rate limited");
+        for (int i = 0; i < 3; i++) {
+            p.apply(ChangeTracker.Flush.NONE);
+        }
+        assertEquals(1, frames.size());
+        assertTrue(frames.get(0).startsWith("event: book\n"));
+    }
 }

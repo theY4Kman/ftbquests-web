@@ -7,6 +7,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 public final class SseBroker {
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
     private final List<Consumer<String>> sinks = new CopyOnWriteArrayList<>();
     private final Object lock = new Object();
     private String book = Json.book(BookView.empty());
@@ -49,6 +50,7 @@ public final class SseBroker {
             try {
                 sink.accept(frame);
             } catch (RuntimeException e) {
+                LOGGER.warn("FTB Quests Web dropping failing SSE sink: {}", e.toString());
                 sinks.remove(sink); // a bad sink must not abort the broadcast or reach the game tick
             }
         }
