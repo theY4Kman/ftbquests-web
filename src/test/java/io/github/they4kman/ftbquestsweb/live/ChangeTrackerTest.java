@@ -19,4 +19,17 @@ class ChangeTrackerTest {
         t.markProgress();
         assertEquals(ChangeTracker.Flush.PROGRESS, t.takeFlush());
     }
+
+    @Test
+    void resetOutranksStructureButNotLeavingWorld() {
+        ChangeTracker t = new ChangeTracker();
+        t.markStructure();
+        t.markReset();
+        t.markProgress();
+        assertEquals(ChangeTracker.Flush.RESET, t.takeFlush());
+        assertEquals(ChangeTracker.Flush.NONE, t.takeFlush());
+        t.markReset();
+        t.markLeftWorld();
+        assertEquals(ChangeTracker.Flush.LEFT_WORLD, t.takeFlush());
+    }
 }

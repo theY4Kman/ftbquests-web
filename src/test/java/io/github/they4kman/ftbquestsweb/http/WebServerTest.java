@@ -58,7 +58,7 @@ class WebServerTest {
 
     @Test
     void bookEndpoint() throws Exception {
-        broker.publishBook("{\"x\":1}");
+        broker.publishBook(() -> "{\"x\":1}");
         HttpResponse<byte[]> r = get("/api/book");
         assertEquals(200, r.statusCode());
         assertEquals(broker.currentBook(), new String(r.body()));

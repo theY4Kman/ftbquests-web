@@ -5,39 +5,49 @@ import io.github.they4kman.ftbquestsweb.model.Json;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
+/**
+ * Holds the current book and fans SSE frames out to subscribers. Book JSON is passed as a supplier and
+ * serialized lazily (at most once) by whichever thread first needs it, usually an HTTP thread, so the
+ * game tick never pays for serializing the whole book. Suppliers must only read immutable data.
+ */
 public final class SseBroker {
     private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
-    private final List<Consumer<String>> sinks = new CopyOnWriteArrayList<>();
+    private final List<Consumer<Supplier<String>>> sinks = new CopyOnWriteArrayList<>();
     private final Object lock = new Object();
-    private String book = Json.book(BookView.empty());
+    private Supplier<String> book = memo(() -> Json.book(BookView.empty()));
 
     public interface Subscription extends AutoCloseable {
         @Override
         void close();
     }
 
-    public void publishBook(String bookJson) {
+    public void publishBook(Supplier<String> bookJson) {
         synchronized (lock) {
-            book = bookJson;
-            broadcast(frame("book", bookJson));
+            book = memo(bookJson);
+            broadcast(frame("book", book));
         }
     }
 
-    public void publishProgress(String deltaJson) {
+    /** Broadcasts a delta and makes {@code bookJson} (the book after the delta) the current book. */
+    public void publishProgress(Supplier<String> bookJson, String deltaJson) {
         synchronized (lock) {
-            broadcast(frame("progress", deltaJson));
+            book = memo(bookJson);
+            broadcast(frame("progress", () -> deltaJson));
         }
     }
 
     public String currentBook() {
+        Supplier<String> b;
         synchronized (lock) {
-            return book;
+            b = book;
         }
+        return b.get();
     }
 
-    /** The sink receives full SSE frames; the first is always the current book. */
-    public Subscription subscribe(Consumer<String> sink) {
+    /** The sink receives full SSE frames (lazy); the first is always the current book. */
+    public Subscription subscribe(Consumer<Supplier<String>> sink) {
         synchronized (lock) {
             sink.accept(frame("book", book));
             sinks.add(sink);
@@ -45,8 +55,8 @@ public final class SseBroker {
         return () -> sinks.remove(sink);
     }
 
-    private void broadcast(String frame) {
-        for (Consumer<String> sink : sinks) {
+    private void broadcast(Supplier<String> frame) {
+        for (Consumer<Supplier<String>> sink : sinks) {
             try {
                 sink.accept(frame);
             } catch (RuntimeException e) {
@@ -56,7 +66,24 @@ public final class SseBroker {
         }
     }
 
-    private static String frame(String event, String json) {
-        return "event: " + event + "\ndata: " + json + "\n\n";
+    private static Supplier<String> frame(String event, Supplier<String> json) {
+        return memo(() -> "event: " + event + "\ndata: " + json.get() + "\n\n");
+    }
+
+    /** Thread-safe memoizing supplier. */
+    static <T> Supplier<T> memo(Supplier<T> source) {
+        return new Supplier<>() {
+            private Supplier<T> src = source;
+            private T value;
+
+            @Override
+            public synchronized T get() {
+                if (src != null) {
+                    value = src.get();
+                    src = null;
+                }
+                return value;
+            }
+        };
     }
 }

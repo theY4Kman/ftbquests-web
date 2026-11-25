@@ -15,6 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -151,12 +152,13 @@ public final class WebServer {
         ex.getResponseHeaders().set("Content-Type", "text/event-stream");
         ex.getResponseHeaders().set("Cache-Control", "no-cache");
         ex.sendResponseHeaders(200, 0);
-        LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<>();
+        LinkedBlockingQueue<Supplier<String>> queue = new LinkedBlockingQueue<>();
         try (SseBroker.Subscription sub = broker.subscribe(queue::add);
              OutputStream out = ex.getResponseBody()) {
             while (!Thread.currentThread().isInterrupted()) {
-                String frame = queue.poll(pingInterval.toMillis(), TimeUnit.MILLISECONDS);
-                out.write((frame != null ? frame : ": ping\n\n").getBytes(StandardCharsets.UTF_8));
+                Supplier<String> frame = queue.poll(pingInterval.toMillis(), TimeUnit.MILLISECONDS);
+                // Serializes lazily here, on the HTTP thread, not on the game tick.
+                out.write((frame != null ? frame.get() : ": ping\n\n").getBytes(StandardCharsets.UTF_8));
                 out.flush();
             }
         } catch (IOException e) {

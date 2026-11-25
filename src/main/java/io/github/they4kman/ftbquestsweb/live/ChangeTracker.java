@@ -2,35 +2,42 @@ package io.github.they4kman.ftbquestsweb.live;
 
 /** Collects "something changed" flags from mixin hooks (client thread) until the next tick flushes them. */
 public final class ChangeTracker {
-    public enum Flush { NONE, PROGRESS, STRUCTURE, LEFT_WORLD }
+    /**
+     * In increasing priority; a higher flush implies everything a lower one does. RESET is a structure
+     * change that also invalidates icon ids (new quest file from the server, or a resource reload).
+     */
+    public enum Flush {
+        NONE, PROGRESS, STRUCTURE, RESET, LEFT_WORLD;
+
+        public Flush max(Flush other) {
+            return other.ordinal() > ordinal() ? other : this;
+        }
+    }
 
     public static final ChangeTracker INSTANCE = new ChangeTracker();
 
-    private boolean progress;
-    private boolean structure;
-    private boolean leftWorld;
+    private Flush pending = Flush.NONE;
 
     public synchronized void markProgress() {
-        progress = true;
+        pending = pending.max(Flush.PROGRESS);
     }
 
     public synchronized void markStructure() {
-        structure = true;
+        pending = pending.max(Flush.STRUCTURE);
+    }
+
+    public synchronized void markReset() {
+        pending = pending.max(Flush.RESET);
     }
 
     public synchronized void markLeftWorld() {
-        leftWorld = true;
+        pending = pending.max(Flush.LEFT_WORLD);
     }
 
-    /** Highest-priority pending flag (LEFT_WORLD > STRUCTURE > PROGRESS), then reset. */
+    /** Highest-priority pending flag, then reset. */
     public synchronized Flush takeFlush() {
-        Flush result = leftWorld ? Flush.LEFT_WORLD
-                : structure ? Flush.STRUCTURE
-                : progress ? Flush.PROGRESS
-                : Flush.NONE;
-        progress = false;
-        structure = false;
-        leftWorld = false;
+        Flush result = pending;
+        pending = Flush.NONE;
         return result;
     }
 }

@@ -66,7 +66,9 @@ public class FtbQuestsWeb {
         SseBroker broker = new SseBroker();
         BookExtractor extractor = new BookExtractor(registry);
         queue = iconQueue;
-        publisher = new BookPublisher(extractor::extract, broker, () -> {
+        // Icon ids are only invalidated by a new quest file, a resource reload, or leaving the world
+        // (spec: clearing them more often churns ids and re-renders icons).
+        publisher = new BookPublisher(extractor::extract, broker, () -> { }, () -> {
             registry.clear();
             iconQueue.clear();
         });
@@ -85,7 +87,7 @@ public class FtbQuestsWeb {
 
     private void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) manager ->
-                ChangeTracker.INSTANCE.markStructure());
+                ChangeTracker.INSTANCE.markReset());
     }
 
     private void onClientTick(TickEvent.ClientTickEvent event) {

@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientQuestFileMixin {
     @Inject(method = "syncFromServer", at = @At("TAIL"))
     private static void ftbquestsweb$syncFromServer(BaseQuestFile newInstance, CallbackInfo ci) {
-        ChangeTracker.INSTANCE.markStructure();
+        ChangeTracker.INSTANCE.markReset(); // new quest file: icon ids start over
     }
 }
