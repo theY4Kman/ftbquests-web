@@ -1,0 +1,71 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+
+// Jar: ftbquestsweb-<version>-neoforge-1.21.1.jar
+base.archivesName = 'ftbquestsweb'
+jar {
+    archiveVersion = "${project.version}-neoforge-1.21.1"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+evaluationDependsOn(':common')
+
+neoForge {
+    version = '21.1.265'
+    mods {
+        ftbquestsweb {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+        }
+    }
+    // Unit tests build Components and FTB Library icons directly, so they run inside NeoForge's launch
+    // environment (FTB Library subclasses Minecraft classes that only NeoForge's transformers unseal).
+    unitTest {
+        enable()
+        testedMod = mods.ftbquestsweb
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://maven.ftb.dev/releases' }
+    maven { url 'https://maven.architectury.dev/' }
+}
+
+dependencies {
+    implementation 'dev.architectury:architectury-neoforge:13.0.12'
+    implementation('dev.ftb.mods:ftb-library-neoforge:2101.1.40') { transitive false }
+    implementation('dev.ftb.mods:ftb-teams-neoforge:2101.1.12') { transitive false }
+    implementation('dev.ftb.mods:ftb-quests-neoforge:2101.1.39') { transitive false }
+
+    implementation project(':common')
+    testImplementation 'net.neoforged:testframework:21.1.265'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+// Bundle the shared code (classes and web resources) into the mod jar.
+tasks.named('jar') {
+    from project(':common').sourceSets.main.output
+}
+
+test {
+    useJUnitPlatform()
+}

@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="ftbquestsweb"
+version="${version}"
+displayName="FTB Quests Web"
+description='''
+Client-only companion for FTB Quests that serves a live quest book web page.
+'''
+
+[[mixins]]
+config="ftbquestsweb.mixins.json"
+
+[[dependencies.ftbquestsweb]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.ftbquestsweb]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.ftbquestsweb]]
+modId="ftbquests"
+type="required"
+versionRange="[2101.1,)"
+ordering="AFTER"
+side="CLIENT"
