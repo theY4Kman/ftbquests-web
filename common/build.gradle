@@ -1,0 +1,39 @@
+plugins {
+    id 'java-library'
+}
+
+base.archivesName = 'ftbquestsweb-common'
+
+// Platform projects compile against release 17 or 21; the shared code must run on both.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Provided by Minecraft at runtime (both 1.20.1 and 1.21.1 ship gson and slf4j).
+    compileOnly 'com.google.code.gson:gson:2.10.1'
+    compileOnly 'org.slf4j:slf4j-api:2.0.7'
+    compileOnly 'org.jetbrains:annotations:24.0.1'
+
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation 'org.slf4j:slf4j-api:2.0.7'
+    testImplementation 'org.jetbrains:annotations:24.0.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.register('jsTest', Exec) {
+    workingDir = projectDir
+    commandLine 'node', '--test', 'src/test/js/**/*.test.mjs'
+}
+
+check.dependsOn jsTest
