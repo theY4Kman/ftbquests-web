@@ -39,12 +39,25 @@ jobs:
             --title "$GITHUB_REF_NAME" --generate-notes \
             $([[ "$MOD_VERSION" == *-* ]] && echo --prerelease)
 
-      # Project IDs are repository *variables*, tokens are *secrets*. A platform whose id/token is unset is skipped.
-      - name: Publish Forge 1.20.1
+      # Project IDs are repository *variables*, tokens are *secrets*. A platform with no id/token is skipped.
+      # FTB Quests is only listed on CurseForge, so the dependency is declared on those steps only.
+      - name: Forge 1.20.1 -> modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: ${{ vars.MODRINTH_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: forge-1.20.1/build/libs/ftbquestsweb-${{ env.MOD_VERSION }}-forge-1.20.1.jar
+          name: FTB Quests Web ${{ env.MOD_VERSION }} (Forge 1.20.1)
+          version: ${{ env.MOD_VERSION }}+forge-1.20.1
+          version-type: ${{ contains(env.MOD_VERSION, '-') && 'beta' || 'release' }}
+          loaders: forge
+          game-versions: 1.20.1
+          java: 17
+          changelog: See https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+
+      - name: Forge 1.20.1 -> curseforge
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
           curseforge-id: ${{ vars.CURSEFORGE_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: forge-1.20.1/build/libs/ftbquestsweb-${{ env.MOD_VERSION }}-forge-1.20.1.jar
@@ -55,14 +68,26 @@ jobs:
           game-versions: 1.20.1
           java: 17
           dependencies: |
-            ftb-quests-forge(required){modrinth:#}{curseforge:ftb-quests-forge}
+            ftb-quests-forge(required)
           changelog: See https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
 
-      - name: Publish NeoForge 1.21.1
+      - name: NeoForge 1.21.1 -> modrinth
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: ${{ vars.MODRINTH_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: neoforge-1.21.1/build/libs/ftbquestsweb-${{ env.MOD_VERSION }}-neoforge-1.21.1.jar
+          name: FTB Quests Web ${{ env.MOD_VERSION }} (NeoForge 1.21.1)
+          version: ${{ env.MOD_VERSION }}+neoforge-1.21.1
+          version-type: ${{ contains(env.MOD_VERSION, '-') && 'beta' || 'release' }}
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+          changelog: See https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+
+      - name: NeoForge 1.21.1 -> curseforge
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
           curseforge-id: ${{ vars.CURSEFORGE_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: neoforge-1.21.1/build/libs/ftbquestsweb-${{ env.MOD_VERSION }}-neoforge-1.21.1.jar
@@ -73,5 +98,5 @@ jobs:
           game-versions: 1.21.1
           java: 21
           dependencies: |
-            ftb-quests-forge(required){modrinth:#}{curseforge:ftb-quests-forge}
+            ftb-quests-forge(required)
           changelog: See https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
