@@ -55,7 +55,7 @@ jobs:
           game-versions: 1.20.1
           java: 17
           dependencies: |
-            ftb-quests-forge(required){modrinth:ftb-quests-forge}{curseforge:ftb-quests-forge}
+            ftb-quests-forge(required){modrinth:#}{curseforge:ftb-quests-forge}
           changelog: See https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
 
       - name: Publish NeoForge 1.21.1
@@ -73,5 +73,5 @@ jobs:
           game-versions: 1.21.1
           java: 21
           dependencies: |
-            ftb-quests-forge(required){modrinth:ftb-quests-forge}{curseforge:ftb-quests-forge}
+            ftb-quests-forge(required){modrinth:#}{curseforge:ftb-quests-forge}
           changelog: See https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
