@@ -71,3 +71,10 @@ bytecode), so `./gradlew :forge-1.20.1:build` is meant to work on JDK 17 (not te
 - Mod code: MIT (see `LICENSE`).
 - Page font: [Minecraft Font](https://github.com/IdreesInc/Minecraft-Font) by Idrees Hassan, licensed under the SIL
   Open Font License 1.1 (see `common/src/main/resources/web/fonts/OFL.txt`).
+
+## Releasing
+
+Push a tag such as `v0.2.0`. The `Release` workflow builds both jars, creates a GitHub Release, and publishes to
+Modrinth and CurseForge. Set the repository secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` and the repository
+variables `MODRINTH_ID` and `CURSEFORGE_ID`; a platform with no id or token is skipped. A tag with a suffix
+(`v0.2.0-beta.1`) is published as a beta.
