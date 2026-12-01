@@ -64,7 +64,7 @@ The build is a Gradle multi-project:
 Run Gradle under JDK 21 for the full build (the NeoForge 1.21.1 target needs JDK 21; set `JAVA_HOME` if your
 default `java` is older). The Forge 1.20.1 target alone only needs JDK 17 or newer (it compiles to Java 17
 bytecode), so `./gradlew :forge-1.20.1:build` is meant to work on JDK 17 (not tested here; JDK 21 is). The build also runs the front-end tests
-(`node --test`, Node 20 or newer). Jars are written to each platform project's `build/libs/`.
+(`node --test`, Node 22 or newer). Jars are written to each platform project's `build/libs/`.
 
 ## Credits and licenses
 
