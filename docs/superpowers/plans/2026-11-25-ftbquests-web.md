@@ -15,7 +15,7 @@
 ## Global Constraints
 
 - Minecraft 1.20.1, Forge 47.4.10; Java 17 bytecode (Gradle toolchain 17, auto-provisioned via foojay — the machine has JDK 21/25 but no 17).
-- Mod id `ftbquestsweb`; base package `io.github.they4kman.ftbquestsweb`; client-only (does nothing on a dedicated server, never required on the server).
+- Mod id `ftbquestsweb`; base package `dev.y4k.ftbquestsweb`; client-only (does nothing on a dedicated server, never required on the server).
 - HTTP binds `127.0.0.1:8765` by default; both configurable in a Forge client config (`ftbquestsweb-client.toml`, keys `bindAddress`, `port`).
 - Never reimplement FTB logic: visibility, status, progress text, titles, icons come from FTB/FTB Library methods.
 - Content the in-game book hides is omitted from all JSON — never sent with a "hidden" flag.
@@ -40,7 +40,7 @@
 
 ```
 build.gradle, settings.gradle, gradle.properties, gradlew(.bat), gradle/wrapper/*
-src/main/java/io/github/they4kman/ftbquestsweb/
+src/main/java/dev/y4k/ftbquestsweb/
   FtbQuestsWeb.java              mod entry; client-only wiring of all parts
   WebConfig.java                 Forge client config (bindAddress, port)
   model/                         immutable view records (no MC/FTB types)
@@ -75,7 +75,7 @@ src/main/resources/
   META-INF/mods.toml, pack.mcmeta, ftbquestsweb.mixins.json
   web/index.html, web/style.css, web/fonts/Minecraft.otf, web/fonts/OFL.txt
   web/js/app.js, state.js, text.js, map.js, mapview.js, chapters.js, details.js, hash.js, icons.js
-src/test/java/io/github/they4kman/ftbquestsweb/...   JUnit tests mirroring packages
+src/test/java/dev/y4k/ftbquestsweb/...   JUnit tests mirroring packages
 src/test/js/*.test.mjs                                Node tests for pure JS modules
 ```
 
@@ -87,9 +87,9 @@ src/test/js/*.test.mjs                                Node tests for pure JS mod
 
 **Files:**
 - Create: `settings.gradle`, `build.gradle`, `gradle.properties`, Gradle wrapper (8.8), `.gitignore`
-- Create: `src/main/java/io/github/they4kman/ftbquestsweb/FtbQuestsWeb.java`, `WebConfig.java`
+- Create: `src/main/java/dev/y4k/ftbquestsweb/FtbQuestsWeb.java`, `WebConfig.java`
 - Create: `src/main/resources/META-INF/mods.toml`, `pack.mcmeta`, `ftbquestsweb.mixins.json` (empty `client` list for now)
-- Create: `src/test/java/io/github/they4kman/ftbquestsweb/SmokeTest.java`, `src/test/js/smoke.test.mjs`
+- Create: `src/test/java/dev/y4k/ftbquestsweb/SmokeTest.java`, `src/test/js/smoke.test.mjs`
 
 **Interfaces:**
 - Produces: `FtbQuestsWeb.MOD_ID = "ftbquestsweb"`; `WebConfig.BIND_ADDRESS : ForgeConfigSpec.ConfigValue<String>` (default `"127.0.0.1"`), `WebConfig.PORT : ForgeConfigSpec.IntValue` (default `8765`, range 1–65535); Gradle task `jsTest` wired into `check`.
@@ -422,7 +422,7 @@ final class Json { static String book(BookView b); static String delta(ProgressD
   - progress: `updateTaskProgress`, `objectStarted`, `objectCompleted`, `claimReward`, `resetReward`, `syncTeamData`, `syncLock`, `syncRewardBlocking`, `togglePinned`.
   - structure: `editObject`, `createObject`, `deleteObject`, `moveQuest`, `moveChapter`, `changeChapterGroup`, `moveChapterGroup`, `syncEditingMode`, `setEditorPermission`, `teamDataChanged`, `updateTeamData`.
   - `ClientQuestFileMixin`: TAIL of `syncFromServer` → `markStructure()`.
-  Mixin config: `"package": "io.github.they4kman.ftbquestsweb.mixin"`, `"client": [both]`, `"required": true`, `"compatibilityLevel": "JAVA_17"`, `"injectors": {"defaultRequire": 1}` (so a missing target fails loudly at launch).
+  Mixin config: `"package": "dev.y4k.ftbquestsweb.mixin"`, `"client": [both]`, `"required": true`, `"compatibilityLevel": "JAVA_17"`, `"injectors": {"defaultRequire": 1}` (so a missing target fails loudly at launch).
 
   `FtbQuestsWeb` client wiring: in `FMLClientSetupEvent` build `IconRegistry`, `IconRenderQueue(registry, new GlIconRenderer(), IconRenderQueue.TIMEOUT)`, `SseBroker`, `BookExtractor`, `BookPublisher` (onStructure = `registry.clear(); queue.clear()`), `WebServer(WebConfig.BIND_ADDRESS.get(), WebConfig.PORT.get(), …)`; `start()`; if false, remember the failure and on `ClientPlayerNetworkEvent.LoggingIn` send the player a red chat message `FTB Quests Web: couldn't start on <addr>:<port> — port in use? See log.`; on success log `FTB Quests Web at http://<addr>:<port>/`. Forge events: `TickEvent.ClientTickEvent` phase END → `publisher.apply(ChangeTracker.INSTANCE.takeFlush())`; `TickEvent.RenderTickEvent` phase END → `queue.drain(4)`; `ClientPlayerNetworkEvent.LoggingOut` → `markLeftWorld()`; a `RegisterClientReloadListenersEvent` listener that calls `markStructure()` on resource reload. Stop the server on `GameShuttingDownEvent`.
 

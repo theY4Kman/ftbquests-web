@@ -1,0 +1,6 @@
+package dev.y4k.ftbquestsweb.http;
+
+public interface IconSource {
+    /** 200 PNG, 404 unknown id, 503 timeout. */
+    HttpResult icon(String id);
+}

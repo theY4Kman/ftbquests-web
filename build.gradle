@@ -5,6 +5,6 @@
 //   ./gradlew :forge-1.20.1:build          ftbquestsweb-<version>-forge-1.20.1.jar
 //   ./gradlew :neoforge-1.21.1:build       ftbquestsweb-<version>-neoforge-1.21.1.jar
 allprojects {
-    group = 'io.github.they4kman'
+    group = 'dev.y4k'
     version = providers.gradleProperty('mod_version').get()
 }
