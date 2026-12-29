@@ -33,6 +33,6 @@ side="CLIENT"
 [[dependencies.ftbquestsweb]]
 modId="ftbquests"
 type="required"
-versionRange="[2101.1,)"
+versionRange="[2101.1.42,)"
 ordering="AFTER"
 side="CLIENT"

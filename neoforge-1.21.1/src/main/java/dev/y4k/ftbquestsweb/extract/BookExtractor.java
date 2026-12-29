@@ -274,7 +274,7 @@ public final class BookExtractor {
       pages = List.of();
     } else {
       pages = text.get("d:" + QuestObjectBase.getCodeString(quest), () -> TextRuns.description(
-          quest.getRawDescription(), quest.getDescription(), icons::ref, id -> link(file, id)));
+          quest.getDescription(), icons::ref, id -> link(file, id)));
     }
 
     List<TaskView> tasks = new ArrayList<>();

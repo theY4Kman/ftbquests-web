@@ -7,6 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.util.client.ImageComponent;
+import dev.ftb.mods.ftbquests.util.component.Alignment;
+import dev.ftb.mods.ftbquests.util.component.ImageContentLine;
+import dev.ftb.mods.ftbquests.util.component.PageBreakContentLine;
+import dev.ftb.mods.ftbquests.util.component.QuestDescriptionLine;
+import dev.ftb.mods.ftbquests.util.component.TextContentLine;
 import dev.y4k.ftbquestsweb.model.DescLine;
 import dev.y4k.ftbquestsweb.model.TextRun;
 import java.util.List;
@@ -115,11 +120,11 @@ class TextRunsTest {
     assertEquals("tip", TextRuns.of(c).get(0).hover().get(0).text());
   }
 
-  /** FTB's parsed component for the raw line "{@pagebreak}" reads "@pagebreak"; splitting uses the raw lines. */
   private static List<List<DescLine>> desc(String... raw) {
-    List<Component> parsed = java.util.Arrays.stream(raw)
-        .map(s -> (Component) Component.literal(s.replace("{@pagebreak}", "@pagebreak"))).toList();
-    return TextRuns.description(List.of(raw), parsed, i -> List.of());
+    List<QuestDescriptionLine> parsed = java.util.Arrays.stream(raw)
+        .<QuestDescriptionLine>map(s -> s.equals("{@pagebreak}") ? PageBreakContentLine.INSTANCE
+            : new TextContentLine(Component.literal(s))).toList();
+    return TextRuns.description(parsed, i -> List.of(), TextRuns.ANY_QUEST);
   }
 
   private static List<String> texts(List<DescLine> page) {
@@ -128,7 +133,7 @@ class TextRunsTest {
   }
 
   @Test
-  void pageBreaksFollowRawDescription() {
+  void pageBreaksFollowTypedDescription() {
     List<List<DescLine>> pages = desc("a", "{@pagebreak}", "b", "c");
     assertEquals(2, pages.size());
     assertEquals(List.of("a"), texts(pages.get(0)));
@@ -142,17 +147,22 @@ class TextRunsTest {
     assertEquals(2, leading.size(), "a leading break gives an empty first page");
     assertTrue(leading.get(0).isEmpty());
     assertEquals(0, desc().size());
-    assertEquals(1, desc(" {@pagebreak}").size(), "only an exact raw match breaks");
+    assertEquals(1, desc(" {@pagebreak}").size(), "ordinary text stays on the current page");
     List<List<DescLine>> twice = desc("a", "{@pagebreak}", "{@pagebreak}", "b");
     assertEquals(3, twice.size());
     assertTrue(twice.get(1).isEmpty());
   }
 
   @Test
-  void parsedLinesShorterThanRawAreBounded() {
-    List<List<DescLine>> pages = TextRuns.description(List.of("a", "b"), List.of(Component.literal("a")),
-        i -> List.of());
-    assertEquals(List.of("a"), texts(pages.get(0)));
+  void typedImage() {
+    ImageContentLine img = ImageContentLine.createDefault();
+    img.setResource("minecraft:textures/item/apple.png");
+    img.setWidth(24);
+    img.setHeight(16);
+    img.setAlign(Alignment.RIGHT);
+    img.setFit(true);
+    var pages = TextRuns.description(List.of(img), i -> List.of("image"), TextRuns.ANY_QUEST);
+    assertEquals(new DescLine.Image(List.of("image"), 24, 16, "right", true), pages.get(0).get(0));
   }
 
   @Test
@@ -164,7 +174,7 @@ class TextRunsTest {
     img.setFit(true);
     Component line = Component.empty().append(MutableComponent.create(img));
     Function<Icon, List<String>> ref = i -> List.of("ref");
-    List<List<DescLine>> pages = TextRuns.description(List.of("{image}"), List.of(line), ref);
+    List<List<DescLine>> pages = TextRuns.description(List.of(new TextContentLine(line)), ref, TextRuns.ANY_QUEST);
     assertEquals(1, pages.size());
     assertEquals(new DescLine.Image(ref.apply(img.getImage()), 64, 32, "left", true), pages.get(0).get(0));
   }

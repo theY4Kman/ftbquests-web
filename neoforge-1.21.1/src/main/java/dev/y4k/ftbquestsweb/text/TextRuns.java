@@ -1,9 +1,16 @@
 package dev.y4k.ftbquestsweb.text;
 
 import dev.ftb.mods.ftblibrary.icon.Icon;
+import dev.ftb.mods.ftblibrary.icon.ItemIcon;
 import dev.ftb.mods.ftblibrary.util.client.ImageComponent;
-import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
+import dev.ftb.mods.ftbquests.util.component.BaseResourceContentLine;
+import dev.ftb.mods.ftbquests.util.component.FluidContentLine;
+import dev.ftb.mods.ftbquests.util.component.ImageContentLine;
+import dev.ftb.mods.ftbquests.util.component.ItemContentLine;
+import dev.ftb.mods.ftbquests.util.component.PageBreakContentLine;
+import dev.ftb.mods.ftbquests.util.component.QuestDescriptionLine;
+import dev.ftb.mods.ftbquests.util.component.TextContentLine;
 import dev.y4k.ftbquestsweb.model.DescLine;
 import dev.y4k.ftbquestsweb.model.TextRun;
 import java.util.ArrayList;
@@ -56,47 +63,43 @@ public final class TextRuns {
     return out;
   }
 
-  public static List<List<DescLine>> description(List<String> raw, List<Component> lines,
-      Function<Icon, List<String>> iconRef) {
-    return description(raw, lines, iconRef, ANY_QUEST);
-  }
-
-  /**
-   * Splits a quest description into pages exactly like FTB's Quest.buildDescriptionIndex (raw lines equal
-   * to Quest.PAGEBREAK_CODE separate pages; no trailing empty page) and ViewQuestPanel (parsed lines by
-   * index, bounded by the parsed list). Lines whose contents (searched recursively through siblings) are
-   * an ImageComponent become DescLine.Image.
-   */
-  public static List<List<DescLine>> description(List<String> raw, List<Component> lines,
+  /** Quests 2101.1.42 supplies typed lines, including page breaks and embedded resources. */
+  public static List<List<DescLine>> description(List<QuestDescriptionLine> lines,
       Function<Icon, List<String>> iconRef, LinkResolver links) {
     List<List<DescLine>> pages = new ArrayList<>();
-    int start = 0;
-    for (int i = 0; i < raw.size(); i++) {
-      if (raw.get(i).equals(Quest.PAGEBREAK_CODE)) {
-        pages.add(page(lines, start, i - 1, iconRef, links));
-        start = i + 1;
+    List<DescLine> page = new ArrayList<>();
+    for (QuestDescriptionLine line : lines) {
+      if (line instanceof PageBreakContentLine) {
+        pages.add(page);
+        page = new ArrayList<>();
+      } else if (line instanceof TextContentLine text) {
+        Component component = text.getComponent();
+        ImageComponent img = findImage(component);
+        if (img != null) {
+          page.add(new DescLine.Image(iconRef.apply(img.getImage()), img.getWidth(), img.getHeight(),
+              img.getAlign().name().toLowerCase(java.util.Locale.ROOT), img.isFit()));
+        } else {
+          page.add(new DescLine.Text(of(component, links)));
+        }
+      } else if (line instanceof FluidContentLine fluid) {
+        page.add(new DescLine.Text(of(fluid.getResource().getName(), links)));
+      } else if (line instanceof BaseResourceContentLine<?> resource) {
+        Icon icon;
+        if (resource instanceof ImageContentLine image) {
+          icon = Icon.getIcon(image.getResource());
+        } else if (resource instanceof ItemContentLine item) {
+          icon = ItemIcon.getItemIcon(item.getResource());
+        } else {
+          continue;
+        }
+        page.add(new DescLine.Image(iconRef.apply(icon), resource.getWidth(), resource.getHeight(),
+            resource.getAlign().getSerializedName(), resource.isFit()));
       }
     }
-    if (start < raw.size()) {
-      pages.add(page(lines, start, raw.size() - 1, iconRef, links));
+    if (!page.isEmpty()) {
+      pages.add(page);
     }
     return pages;
-  }
-
-  private static List<DescLine> page(List<Component> lines, int first, int last,
-      Function<Icon, List<String>> iconRef, LinkResolver links) {
-    List<DescLine> page = new ArrayList<>();
-    for (int i = first; i <= last && i < lines.size(); i++) {
-      Component line = lines.get(i);
-      ImageComponent img = findImage(line);
-      if (img != null) {
-        page.add(new DescLine.Image(iconRef.apply(img.getImage()), img.getWidth(), img.getHeight(),
-            img.getAlign().name().toLowerCase(java.util.Locale.ROOT), img.isFit()));
-      } else {
-        page.add(new DescLine.Text(of(line, links)));
-      }
-    }
-    return page;
   }
 
   @Nullable
