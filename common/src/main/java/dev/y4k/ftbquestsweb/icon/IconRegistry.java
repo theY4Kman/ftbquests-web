@@ -5,18 +5,22 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/** Maps icons to short stable ids so the JSON model can reference them; equal icons share an id. */
+/** Maps icons to short stable ids so the JSON model can reference them; the optional safe-key mode compares opaque icons by identity. */
 public final class IconRegistry<I> {
     private static final Logger LOGGER = LoggerFactory.getLogger(IconRegistry.class);
     static final int LARGE = 20_000;
 
-    private final Map<I, String> idsByIcon = new HashMap<>();
+    // FTB Icon.hashCode may recurse via getJson -> Object.toString. Use identity in safe-key mode.
+    private final Map<I, String> idsByIcon;
+    private final Map<String, String> idsByValue = new HashMap<>();
+    private final Function<I, String> valueKey;
     private final Map<String, I> iconsById = new HashMap<>();
     private final Function<I, List<I>> frames;
     private final Predicate<I> empty;
@@ -33,6 +37,17 @@ public final class IconRegistry<I> {
     }
 
     IconRegistry(Function<I, List<I>> frames, Predicate<I> empty, int large) {
+        this(frames, empty, null, large);
+    }
+
+    /** Return a string key for known value types and null for identity lookup. This mode bounds retained icons. */
+    public IconRegistry(Function<I, List<I>> frames, Predicate<I> empty, Function<I, String> valueKey) {
+        this(frames, empty, valueKey, LARGE);
+    }
+
+    IconRegistry(Function<I, List<I>> frames, Predicate<I> empty, Function<I, String> valueKey, int large) {
+        this.idsByIcon = valueKey == null ? new HashMap<>() : new IdentityHashMap<>();
+        this.valueKey = valueKey;
         this.frames = frames;
         this.empty = empty;
         this.large = large;
@@ -51,12 +66,25 @@ public final class IconRegistry<I> {
         if (empty.test(icon)) {
             return List.of();
         }
-        String id = idsByIcon.get(icon);
+        String key = valueKey == null ? null : valueKey.apply(icon);
+        String id = key == null ? idsByIcon.get(icon) : idsByValue.get(key);
         if (id == null) {
+            // Preserve all published ids. Omit only new icons until the next reset.
+            if (valueKey != null && iconsById.size() >= large) {
+                if (!warnedLarge) {
+                    warnedLarge = true;
+                    LOGGER.warn("FTB Quests Web reached {} icons. New icons omitted until reset.", large);
+                }
+                return List.of();
+            }
             id = "i" + counter++;
-            idsByIcon.put(icon, id);
+            if (key == null) {
+                idsByIcon.put(icon, id);
+            } else {
+                idsByValue.put(key, id);
+            }
             iconsById.put(id, icon);
-            if (!warnedLarge && iconsById.size() > large) {
+            if (valueKey == null && !warnedLarge && iconsById.size() > large) {
                 warnedLarge = true;
                 LOGGER.warn("FTB Quests Web icon registry holds over {} icons; an icon may not have stable"
                         + " equality (please report this with your modpack)", large);
@@ -75,6 +103,7 @@ public final class IconRegistry<I> {
 
     public synchronized void clear() {
         idsByIcon.clear();
+        idsByValue.clear();
         iconsById.clear();
     }
 }

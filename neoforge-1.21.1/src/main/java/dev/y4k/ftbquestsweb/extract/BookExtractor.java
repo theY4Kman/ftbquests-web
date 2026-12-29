@@ -189,7 +189,7 @@ public final class BookExtractor {
     for (int i = 0; i < allImages.size(); i++) {
       ChapterImage image = allImages.get(i);
       if (canEdit || image.shouldShowImage(team)) {
-        revealKey.add("img:" + chapterId + ":" + i + ":" + image.getOrder() + ":" + image.getImage());
+        revealKey.add("img:" + chapterId + ":" + i + ":" + image.getOrder() + ":" + icons.ref(image.getImage()));
       }
     }
     allImages.stream()
