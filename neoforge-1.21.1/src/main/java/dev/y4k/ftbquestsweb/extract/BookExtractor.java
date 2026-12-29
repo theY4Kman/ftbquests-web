@@ -189,7 +189,7 @@ public final class BookExtractor {
     for (int i = 0; i < allImages.size(); i++) {
       ChapterImage image = allImages.get(i);
       if (canEdit || image.shouldShowImage(team)) {
-        revealKey.add("img:" + chapterId + ":" + i + ":" + image.getOrder() + ":" + image.getImage());
+        revealKey.add("img:" + chapterId + ":" + i + ":" + image.getOrder() + ":" + icons.ref(image.getImage()));
       }
     }
     allImages.stream()
@@ -274,7 +274,7 @@ public final class BookExtractor {
       pages = List.of();
     } else {
       pages = text.get("d:" + QuestObjectBase.getCodeString(quest), () -> TextRuns.description(
-          quest.getRawDescription(), quest.getDescription(), icons::ref, id -> link(file, id)));
+          quest.getDescription(), icons::ref, id -> link(file, id)));
     }
 
     List<TaskView> tasks = new ArrayList<>();

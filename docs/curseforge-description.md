@@ -19,7 +19,7 @@ FTB Quests Web is a client-side companion mod for [FTB Quests](https://www.curse
 | Minecraft | Loader          | FTB Quests |
 |-----------|-----------------|------------|
 | 1.20.1    | Forge 47.x      | 2001.4.x   |
-| 1.21.1    | NeoForge 21.1.x | 2101.1.x   |
+| 1.21.1    | NeoForge 21.1.x | 2101.1.42+ |
 
 Download the file that matches your Minecraft version and loader.
 

@@ -21,7 +21,7 @@ tasks.withType(JavaCompile).configureEach {
 evaluationDependsOn(':common')
 
 neoForge {
-    version = '21.1.265'
+    version = '21.1.269'
     mods {
         ftbquestsweb {
             sourceSet sourceSets.main
@@ -44,12 +44,12 @@ repositories {
 
 dependencies {
     implementation 'dev.architectury:architectury-neoforge:13.0.12'
-    implementation('dev.ftb.mods:ftb-library-neoforge:2101.1.40') { transitive false }
+    implementation('dev.ftb.mods:ftb-library-neoforge:2101.1.41') { transitive false }
     implementation('dev.ftb.mods:ftb-teams-neoforge:2101.1.12') { transitive false }
-    implementation('dev.ftb.mods:ftb-quests-neoforge:2101.1.39') { transitive false }
+    implementation('dev.ftb.mods:ftb-quests-neoforge:2101.1.42') { transitive false }
 
     implementation project(':common')
-    testImplementation 'net.neoforged:testframework:21.1.265'
+    testImplementation 'net.neoforged:testframework:21.1.269'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

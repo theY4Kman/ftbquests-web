@@ -13,7 +13,7 @@ hides from you are never sent to the page.
 | Minecraft | Loader          | FTB Quests | Jar                                         |
 |-----------|-----------------|------------|---------------------------------------------|
 | 1.20.1    | Forge 47.x      | 2001.4.x   | `ftbquestsweb-<version>-forge-1.20.1.jar`    |
-| 1.21.1    | NeoForge 21.1.x | 2101.1.x   | `ftbquestsweb-<version>-neoforge-1.21.1.jar` |
+| 1.21.1    | NeoForge 21.1.x | 2101.1.42+ | `ftbquestsweb-<version>-neoforge-1.21.1.jar` |
 
 ## Install
 
